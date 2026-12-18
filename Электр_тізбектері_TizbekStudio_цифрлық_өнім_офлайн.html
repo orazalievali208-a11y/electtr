@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TizbekStudio: электр тізбектерін виртуалды құрастыру</title><style>:root{
+  --c1:#0f766e; --c2:#14b8a6; --c1-soft:#ccfbf1; --ink:#0f172a; --muted:#475569;
+  --bg:#f8fafc; --card:#ffffff; --line:#e2e8f0; --ok:#16a34a; --ok-soft:#dcfce7;
+  --bad:#dc2626; --bad-soft:#fee2e2; --warn:#d97706; --warn-soft:#fef3c7;
+  --r:14px; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,"Noto Sans","DejaVu Sans",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+a{color:var(--c1)}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.topbar .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:24px;flex:none}
+.brand h1{font-size:19px;margin:0;line-height:1.2}
+.brand p{margin:0;font-size:12.5px;opacity:.9}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px}
+.who input{width:92px;padding:6px 8px;border-radius:8px;border:0;text-align:center;font-weight:600}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:15}
+nav.tabs .in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs button{border:0;background:none;padding:12px 14px;color:var(--muted);font-weight:600;font-size:14.5px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--c1)}
+nav.tabs button.on{color:var(--c1);border-bottom-color:var(--c1)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+section.page{display:none;animation:fade .35s ease}
+section.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{font-size:24px;margin:4px 0 6px}
+p.lead{color:var(--muted);margin:0 0 18px;max-width:880px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--c1-soft);color:var(--c1);font-size:12.5px;font-weight:700}
+.btn{border:0;border-radius:10px;padding:9px 16px;background:var(--c1);color:#fff;font-weight:600;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--c1);border:1.5px solid var(--c1)}
+.btn.sm{padding:6px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px}
+table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--c1-soft);color:var(--ink)}
+table.t tr:nth-child(even) td{background:#fafcff}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:center}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:30px;line-height:1.15;margin:0 0 10px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:26px;color:var(--c1)}
+.note{border-left:4px solid var(--c1);background:var(--c1-soft);padding:10px 14px;border-radius:8px}
+.warnbox{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:8px}
+/* activities */
+.act h3{margin:0 0 4px;font-size:19px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .3s}
+.q{font-size:18px;font-weight:600;margin:6px 0 12px}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:11px 14px;transition:.15s;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--c2);background:#f8fffe}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c1-soft);color:var(--c1);display:grid;place-items:center;font-weight:700;font-size:13px}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.fb{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:#14532d}
+.fb.bad{background:var(--bad-soft);color:#7f1d1d}
+.fill{display:flex;gap:8px}
+.fill input{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.score{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c1) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:100px;height:100px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--c1)}
+.lvl{font-weight:800}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mi{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font-size:15px;transition:.15s}
+.mi.sel{border-color:var(--c1);box-shadow:0 0 0 3px var(--c1-soft)}
+.mi.done{border-color:var(--ok);background:var(--ok-soft);color:#14532d;cursor:default}
+.mi.shake{animation:shake .35s;border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ord{display:grid;gap:8px;counter-reset:o}
+.oi{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:grab}
+.oi::before{counter-increment:o;content:counter(o);width:26px;height:26px;border-radius:50%;background:var(--c1-soft);color:var(--c1);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.oi .tx{flex:1}
+.oi .mv{border:0;background:var(--bg);border-radius:7px;width:30px;height:28px}
+.oi.ok{border-color:var(--ok);background:var(--ok-soft)}
+.oi.bad{border-color:var(--bad);background:var(--bad-soft)}
+.oi.drag{opacity:.4}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fff}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:14.5px}
+.chip.sel{border-color:var(--c1);box-shadow:0 0 0 3px var(--c1-soft)}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chip.bad{border-color:var(--bad);background:var(--bad-soft)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px;min-height:110px;transition:.15s}
+.bin:hover{border-color:var(--c2)}
+.bin h4{margin:0 0 8px;font-size:14.5px;color:var(--c1)}
+.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);background:#fff}
+footer .in{max-width:1180px;margin:0 auto;padding:18px 20px;font-size:13px;color:var(--muted);display:grid;gap:6px}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px}
+.bar .lab{width:170px;flex:none}
+.bar .tr{flex:1;height:18px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.bar .v{width:64px;text-align:right;font-weight:700}
+@media print{.topbar,nav.tabs,footer,.noprint{display:none!important}section.page{display:block!important}}
+
+</style></head><body>
+<script>/* Жалпы қозғалтқыш: навигация, тест, сәйкестендіру, рет, топтастыру, нәтижелер (CSV) */
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "html") el.innerHTML = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).toLowerCase().replace(/ё/g, "е").replace(/[\s.,;:!?«»"'()\-–]+/g, " ").trim();
+function toast(msg) { let t = $(".toast"); if (!t) { t = h("div", { class: "toast" }); document.body.append(t); } t.textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2200); }
+function levelOf(p) { return p >= 85 ? "Жоғары" : p >= 50 ? "Орта" : "Төмен"; }
+
+/* ---------- Нәтижелерді сақтау (тек анонимді код) ---------- */
+const Store = {
+  key: () => "proj-" + (window.APP && APP.id) + "-results",
+  mem: [],
+  all() { try { const v = localStorage.getItem(this.key()); return v ? JSON.parse(v) : this.mem; } catch (e) { return this.mem; } },
+  put(list) { this.mem = list; try { localStorage.setItem(this.key(), JSON.stringify(list)); } catch (e) {} },
+  add(rec) { const l = this.all(); l.push(rec); this.put(l); document.dispatchEvent(new CustomEvent("results")); },
+  clear() { this.put([]); document.dispatchEvent(new CustomEvent("results")); }
+};
+function who() { const v = ($("#who") && $("#who").value.trim()) || "О-00"; return v.slice(0, 12); }
+function record(activity, correct, total, extra) {
+  const pct = total ? Math.round(correct / total * 100) : 0;
+  const rec = { code: who(), activity, correct, total, pct, level: levelOf(pct), date: new Date().toLocaleString("kk-KZ"), ...(extra || {}) };
+  Store.add(rec); return rec;
+}
+let DL = null;
+try { if (window.claude && typeof claude.use === "function") claude.use("downloads").then(d => { DL = d; }).catch(() => {}); } catch (e) {}
+async function downloadCSV(name, rows) {
+  const esc = v => { v = v == null ? "" : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = "\ufeff" + rows.map(r => r.map(esc).join(";")).join("\r\n");
+  if (DL) { try { await DL.save({ filename: name, data: csv }); toast("Файл сақталды: " + name); } catch (e) { toast(e && e.code === "declined" ? "Жүктеу тоқтатылды" : "Бұл көріністе файл жүктеу мүмкін емес"); } return; }
+  const a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------- Тест ---------- */
+function Quiz(root, cfg) {
+  const box = h("div", { class: "card act" });
+  root.append(box);
+  let qs, i, ok, answers;
+  function start() {
+    qs = (cfg.shuffle === false ? cfg.questions : shuffle(cfg.questions)).map(q => {
+      if (!q.opts) return q;
+      const idx = shuffle(q.opts.map((_, k) => k));
+      return { ...q, opts: idx.map(k => q.opts[k]), a: idx.indexOf(q.a) };
+    });
+    i = 0; ok = 0; answers = []; show();
+  }
+  function head() {
+    return [h("div", { class: "row" }, h("h3", null, cfg.title), h("span", { class: "pill", style: { marginLeft: "auto" } }, `${Math.min(i + 1, qs.length)} / ${qs.length}`)),
+      h("div", { class: "prog" }, h("i", { style: { width: (i / qs.length * 100) + "%" } }))];
+  }
+  function show() {
+    box.innerHTML = "";
+    if (i >= qs.length) return finish();
+    const q = qs[i];
+    box.append(...head(), ...(q.img ? [h("div", { html: q.img, style: { margin: "6px 0" } })] : []), h("div", { class: "q" }, q.q));
+    const fb = h("div");
+    const next = h("button", { class: "btn", style: { marginTop: "12px", display: "none" }, onclick: () => { i++; show(); } }, i === qs.length - 1 ? "Нәтижені көру" : "Келесі сұрақ →");
+    const done = (right, given) => {
+      if (right) ok++;
+      answers.push({ q: q.q, right, given, correct: q.opts ? q.opts[q.a] : q.answer[0] });
+      fb.className = "fb " + (right ? "ok" : "bad");
+      fb.innerHTML = (right ? "<b>Дұрыс!</b> " : `<b>Қате.</b> Дұрыс жауап: <b>${q.opts ? q.opts[q.a] : q.answer[0]}</b>. `) + (q.expl || "");
+      next.style.display = "inline-block"; next.focus();
+    };
+    if (q.opts) {
+      const o = h("div", { class: "opts" });
+      q.opts.forEach((t, k) => o.append(h("button", { class: "opt", "data-c": window.__TEST__ && k === q.a ? "1" : null, onclick: e => {
+        $$(".opt", o).forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add("ok"); });
+        if (k !== q.a) e.currentTarget.classList.add("bad");
+        done(k === q.a, t);
+      } }, h("span", { class: "k" }, "ABCDEF"[k]), h("span", null, t))));
+      box.append(o);
+    } else {
+      const inp = h("input", { placeholder: "Жауабыңызды жазыңыз…", "aria-label": "жауап", "data-a": window.__TEST__ ? q.answer[0] : null });
+      const go = h("button", { class: "btn", onclick: () => { if (!inp.value.trim()) return; inp.disabled = go.disabled = true; done(q.answer.some(a => norm(a) === norm(inp.value)), inp.value); } }, "Тексеру");
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+      box.append(h("div", { class: "fill" }, inp, go)); setTimeout(() => inp.focus(), 50);
+    }
+    box.append(fb, next);
+  }
+  function finish() {
+    const rec = record(cfg.title, ok, qs.length);
+    const wrong = answers.filter(a => !a.right);
+    box.append(h("div", { class: "row" }, h("h3", null, cfg.title + " – нәтиже")),
+      h("div", { class: "score", style: { marginTop: "12px" } },
+        h("div", { class: "ring", style: { "--p": rec.pct } }, h("span", null, rec.pct + "%")),
+        h("div", null, h("div", null, `Дұрыс жауап: `, h("b", null, `${ok} / ${qs.length}`)),
+          h("div", null, "Деңгей: ", h("span", { class: "lvl", style: { color: rec.pct >= 85 ? "var(--ok)" : rec.pct >= 50 ? "var(--warn)" : "var(--bad)" } }, rec.level)),
+          h("div", { class: "muted small" }, `Қатысушы коды: ${rec.code} · Нәтиже «Нәтижелер» бөліміне сақталды`),
+          h("div", { class: "row", style: { marginTop: "10px" } }, h("button", { class: "btn", onclick: start }, "Қайта өту")))),
+      wrong.length ? h("div", { style: { marginTop: "16px" } }, h("b", null, "Қайталауға арналған сұрақтар:"),
+        h("ul", null, wrong.map(w => h("li", null, w.q, " — ", h("span", { class: "muted" }, "дұрысы: "), h("b", null, w.correct))))) : h("p", { class: "fb ok" }, "Барлық сұраққа дұрыс жауап бердіңіз!"));
+  }
+  start();
+}
+
+/* ---------- Сәйкестендіру ---------- */
+function Matching(root, cfg) {
+  const box = h("div", { class: "card act" }); root.append(box);
+  function start() {
+    box.innerHTML = "";
+    let sel = null, done = 0, miss = 0;
+    const info = h("span", { class: "pill", style: { marginLeft: "auto" } }, `0 / ${cfg.pairs.length}`);
+    box.append(h("div", { class: "row" }, h("h3", null, cfg.title), info), h("p", { class: "muted small" }, cfg.hint || "Сол жақтан элементті, кейін оң жақтан оған сәйкес сипаттаманы басыңыз."));
+    const L = h("div", { class: "mcol" }), R = h("div", { class: "mcol" });
+    shuffle(cfg.pairs.map((p, k) => [p[0], k])).forEach(([t, k]) => L.append(h("button", { class: "mi", "data-k": k, onclick: e => { if (e.currentTarget.classList.contains("done")) return; $$(".mi", L).forEach(b => b.classList.remove("sel")); sel = e.currentTarget; sel.classList.add("sel"); } }, t)));
+    shuffle(cfg.pairs.map((p, k) => [p[1], k])).forEach(([t, k]) => R.append(h("button", { class: "mi", "data-k": k, onclick: e => {
+      const b = e.currentTarget; if (!sel || b.classList.contains("done")) return;
+      if (sel.dataset.k === b.dataset.k) { sel.classList.remove("sel"); sel.classList.add("done"); b.classList.add("done"); sel = null; done++; info.textContent = `${done} / ${cfg.pairs.length}`;
+        if (done === cfg.pairs.length) { const c = Math.max(0, cfg.pairs.length - miss); const r = record(cfg.title, c, cfg.pairs.length, { note: `қате әрекет: ${miss}` });
+          box.append(h("div", { class: "fb ok" }, h("b", null, "Жарайсыз! "), `Барлық жұп табылды. Қате әрекет: ${miss}. Ұпай: ${r.pct}% (${r.level}). `, h("button", { class: "btn sm", onclick: start }, "Қайталау"))); }
+      } else { miss++; b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 400); }
+    } }, t)));
+    box.append(h("div", { class: "match" }, L, R));
+  }
+  start();
+}
+
+/* ---------- Ретке келтіру ---------- */
+function Ordering(root, cfg) {
+  const box = h("div", { class: "card act" }); root.append(box);
+  function start() {
+    box.innerHTML = "";
+    let items = shuffle(cfg.items.map((t, k) => ({ t, k })));
+    while (items.every((x, j) => x.k === j)) items = shuffle(items);
+    const list = h("div", { class: "ord" });
+    let dragI = null;
+    const draw = () => { list.innerHTML = ""; items.forEach((it, j) => {
+      const row = h("div", { class: "oi", "data-k": window.__TEST__ ? it.k : null, draggable: "true", ondragstart: () => { dragI = j; row.classList.add("drag"); }, ondragend: () => row.classList.remove("drag"), ondragover: e => e.preventDefault(),
+        ondrop: e => { e.preventDefault(); if (dragI == null || dragI === j) return; const [m] = items.splice(dragI, 1); items.splice(j, 0, m); dragI = null; draw(); } },
+        h("span", { class: "tx" }, it.t),
+        h("button", { class: "mv", title: "жоғары", onclick: () => { if (j > 0) { [items[j - 1], items[j]] = [items[j], items[j - 1]]; draw(); } } }, "▲"),
+        h("button", { class: "mv", title: "төмен", onclick: () => { if (j < items.length - 1) { [items[j + 1], items[j]] = [items[j], items[j + 1]]; draw(); } } }, "▼"));
+      list.append(row); }); };
+    draw();
+    const fb = h("div");
+    box.append(h("h3", null, cfg.title), h("p", { class: "muted small" }, cfg.hint || "Элементтерді сүйреп немесе ▲▼ батырмаларымен дұрыс ретке қойыңыз."), list,
+      h("div", { class: "row", style: { marginTop: "12px" } }, h("button", { class: "btn", onclick: () => {
+        const rows = $$(".oi", list); let c = 0; items.forEach((it, j) => { const r = it.k === j; if (r) c++; rows[j].classList.toggle("ok", r); rows[j].classList.toggle("bad", !r); });
+        const rec = record(cfg.title, c, items.length);
+        fb.className = "fb " + (c === items.length ? "ok" : "bad");
+        fb.innerHTML = c === items.length ? `<b>Дұрыс!</b> ${cfg.expl || ""}` : `<b>${c} / ${items.length} орында.</b> Дұрыс рет: ${cfg.items.join(" → ")}`;
+      } }, "Тексеру"), h("button", { class: "btn ghost", onclick: start }, "Араластыру")), fb);
+  }
+  start();
+}
+
+/* ---------- Топтастыру ---------- */
+function Sorting(root, cfg) {
+  const box = h("div", { class: "card act" }); root.append(box);
+  function start() {
+    box.innerHTML = "";
+    const all = []; Object.entries(cfg.groups).forEach(([g, arr]) => arr.forEach(t => all.push({ t, g })));
+    let sel = null; const place = new Map();
+    const pool = h("div", { class: "pool" });
+    const bins = h("div", { class: "bins" });
+    const chip = it => h("button", { class: "chip", "data-g": window.__TEST__ ? it.g : null, onclick: e => { $$(".chip", box).forEach(c => c.classList.remove("sel")); sel = it; e.currentTarget.classList.add("sel"); } }, it.t);
+    const draw = () => {
+      pool.innerHTML = ""; all.filter(it => !place.has(it)).forEach(it => pool.append(chip(it)));
+      if (!pool.children.length) pool.append(h("span", { class: "muted small" }, "Барлық элемент орналастырылды – «Тексеру» батырмасын басыңыз."));
+      bins.innerHTML = ""; Object.keys(cfg.groups).forEach(g => {
+        const c = h("div", { class: "chips" }); all.filter(it => place.get(it) === g).forEach(it => c.append(chip(it)));
+        bins.append(h("div", { class: "bin", onclick: e => { if (!sel || e.target.classList.contains("chip")) return; place.set(sel, g); sel = null; draw(); } }, h("h4", null, g), c));
+      });
+    };
+    draw();
+    const fb = h("div");
+    box.append(h("h3", null, cfg.title), h("p", { class: "muted small" }, cfg.hint || "Элементті басып, кейін оған сәйкес топты (бағанды) басыңыз."), pool, bins,
+      h("div", { class: "row", style: { marginTop: "12px" } }, h("button", { class: "btn", onclick: () => {
+        if (place.size < all.length) { toast("Алдымен барлық элементті орналастырыңыз"); return; }
+        let c = 0; $$(".bin", bins).forEach((b, bi) => { const g = Object.keys(cfg.groups)[bi]; $$(".chip", b).forEach(ch => { const it = all.find(x => x.t === ch.textContent); const r = it.g === g; if (r) c++; ch.classList.add(r ? "ok" : "bad"); }); });
+        const rec = record(cfg.title, c, all.length);
+        fb.className = "fb " + (c === all.length ? "ok" : "bad"); fb.innerHTML = `<b>${c} / ${all.length}</b> дұрыс орналасты (${rec.pct}%, ${rec.level}). Қызыл түсті элементтерді қайта қараңыз.`;
+      } }, "Тексеру"), h("button", { class: "btn ghost", onclick: start }, "Қайта бастау")), fb);
+  }
+  start();
+}
+
+/* ---------- Нәтижелер бөлімі ---------- */
+function ResultsPage(root) {
+  const wrap = h("div"); root.append(wrap);
+  const draw = () => {
+    const l = Store.all(); wrap.innerHTML = "";
+    const avg = l.length ? Math.round(l.reduce((s, r) => s + r.pct, 0) / l.length) : 0;
+    const by = {}; l.forEach(r => { (by[r.activity] = by[r.activity] || []).push(r.pct); });
+    wrap.append(h("div", { class: "grid g4" },
+      h("div", { class: "card stat" }, h("span", { class: "muted small" }, "Әрекеттер саны"), h("b", null, l.length)),
+      h("div", { class: "card stat" }, h("span", { class: "muted small" }, "Орташа нәтиже"), h("b", null, avg + "%")),
+      h("div", { class: "card stat" }, h("span", { class: "muted small" }, "Қатысушылар (код)"), h("b", null, new Set(l.map(r => r.code)).size)),
+      h("div", { class: "card stat" }, h("span", { class: "muted small" }, "Жоғары / Орта / Төмен"), h("b", null, ["Жоғары", "Орта", "Төмен"].map(x => l.filter(r => r.level === x).length).join(" / ")))));
+    const chart = h("div", { class: "card", style: { marginTop: "16px" } }, h("b", null, "Белсенділіктер бойынша орташа нәтиже, %"));
+    Object.entries(by).forEach(([a, v]) => { const m = Math.round(v.reduce((s, x) => s + x, 0) / v.length); chart.append(h("div", { class: "bar", style: { marginTop: "8px" } }, h("span", { class: "lab" }, a), h("span", { class: "tr" }, h("i", { style: { width: m + "%" } })), h("span", { class: "v" }, m + "%"))); });
+    if (!l.length) chart.append(h("p", { class: "muted" }, "Әзірге нәтиже жоқ. Тест немесе жаттығуды орындаңыз."));
+    const tb = h("table", { class: "t" }, h("tr", null, ["№", "Код", "Белсенділік", "Дұрыс", "Барлығы", "%", "Деңгей", "Күні"].map(x => h("th", null, x))),
+      l.map((r, k) => h("tr", null, [k + 1, r.code, r.activity, r.correct, r.total, r.pct, r.level, r.date].map(x => h("td", null, x)))));
+    wrap.append(chart, h("div", { class: "card", style: { marginTop: "16px", overflowX: "auto" } },
+      h("div", { class: "row", style: { marginBottom: "10px" } }, h("b", null, "Нәтижелер журналы"),
+        h("button", { class: "btn sm", style: { marginLeft: "auto" }, onclick: () => downloadCSV(APP.id + "-natizheler.csv", [["№", "Код", "Белсенділік", "Дұрыс", "Барлығы", "Пайыз", "Деңгей", "Күні"], ...l.map((r, k) => [k + 1, r.code, r.activity, r.correct, r.total, r.pct, r.level, r.date])]) }, "CSV жүктеу (Excel)"),
+        h("button", { class: "btn sm ghost", onclick: () => { if (l.length) { Store.clear(); toast("Журнал тазартылды"); } } }, "Тазарту")), tb),
+      h("p", { class: "muted small" }, "Деректер тек осы браузерде сақталады; аты-жөні емес, шартты код (О-01, О-02 …) қолданылады. CSV файлы Excel-де «;» бөлгішімен ашылады."));
+  };
+  document.addEventListener("results", draw); draw();
+}
+
+/* ---------- Қаңқа ---------- */
+function boot() {
+  const A = window.APP;
+  document.title = A.title;
+  if (A.theme) Object.entries(A.theme).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+  const nav = h("div", { class: "in" }), main = h("main");
+  const go = id => { $$("section.page").forEach(s => s.classList.toggle("on", s.id === id)); $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === id)); try { history.replaceState(null, "", "#" + id); } catch (e) {} window.scrollTo({ top: 0 }); };
+  A.go = go;
+  A.sections.push({ id: "natizhe", title: "📊 Нәтижелер", render: el => { el.append(h("h2", { class: "sec" }, "Нәтижелер және деректер"), h("p", { class: "lead" }, "Тест пен жаттығулардың нәтижелері автоматты түрде жиналады. Мұғалім кестені CSV форматында жүктеп, Excel-де талдай алады.")); ResultsPage(el); } });
+  A.sections.push({ id: "about", title: "ℹ️ Жоба туралы", render: el => {
+    el.append(h("h2", { class: "sec" }, "Жоба туралы"), h("div", { class: "grid g2" },
+      h("div", { class: "card" }, h("b", null, "Жобалық топ"), h("ol", null, A.team.map(([n, r]) => h("li", null, n, h("span", { class: "muted" }, " — " + r)))), h("p", { class: "small muted" }, "Абай атындағы ҚазҰПУ · " + (A.program || "Биология") + " білім беру бағдарламасы · АКТ пәні" + (A.noTeacher ? "" : " · Жетекшісі: оқытушы Қалданов Б.") + " · 2026")),
+      h("div", { class: "card" }, h("b", null, "Технологиялар"), h("p", { class: "small" }, A.tech), h("b", null, "Дереккөздер"), h("ol", { class: "small" }, A.sources.map(s => h("li", null, s))),
+        h("b", null, "ЖИ қолдану"), h("p", { class: "small" }, "Мәтін мен код жобасын жасауға генеративті ЖИ (Claude) қолданылды; барлық " + (A.program === "Физика" ? "физикалық" : "биологиялық") + " мазмұн оқулық және ғылыми дереккөздермен салыстырылып, топ мүшелерімен тексерілді. Суреттер мен сызбалар жоба авторларының өз SVG графикасы."))));
+  } });
+  A.sections.forEach((s, k) => {
+    nav.append(h("button", { "data-id": s.id, onclick: () => go(s.id) }, s.title));
+    const sec = h("section", { class: "page", id: s.id }); main.append(sec); s.render(sec);
+  });
+  document.body.append(
+    h("header", { class: "topbar" }, h("div", { class: "in" }, h("div", { class: "brand" }, h("div", { class: "logo" }, A.logo), h("div", null, h("h1", null, A.title), h("p", null, A.subtitle))),
+      h("label", { class: "who" }, "Қатысушы коды:", h("input", { id: "who", value: "О-01", maxlength: 12, title: "Аты-жөніңізді емес, шартты кодты жазыңыз" })))),
+    h("nav", { class: "tabs" }, nav), main,
+    h("footer", null, h("div", { class: "in" }, h("div", null, `© 2026 «${A.title}» — ${A.group || "Биология 2 тобы"} студенттерінің оқу жобасы. Білім беру мақсатында еркін пайдалануға болады (CC BY-NC 4.0).`),
+      h("div", null, "Ресурс дербес деректерді жинамайды; нәтижелер тек құрылғыдағы браузерде сақталады."))));
+  const start = (location.hash || "").slice(1);
+  go(A.sections.some(s => s.id === start) ? start : A.sections[0].id);
+}
+document.addEventListener("DOMContentLoaded", boot);
+
+/* Физика өнімдеріне ортақ көмекші функциялар */
+const fx = (v, d = 2) => { if (!isFinite(v)) return "—"; const r = Math.round(v * 10 ** d) / 10 ** d; return String(r).replace(".", ","); };
+const fsci = (v, d = 3) => { if (v === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(v))); if (e >= -2 && e < 5) return fx(v, d); const m = v / 10 ** e; return fx(m, d) + "·10" + String(e).split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)] || (c === "-" ? "⁻" : c)).join(""); };
+function slider(lab, min, max, step, val, unit, on, attrs) {
+  const v = h("b", { style: { minWidth: "70px", textAlign: "right" } }, fx(val, 3) + " " + unit);
+  const r = h("input", Object.assign({ type: "range", min, max, step, value: val, style: { flex: 1 }, oninput: e => { const x = +e.target.value; v.textContent = fx(x, 3) + " " + unit; on(x); } }, attrs || {}));
+  return h("label", { class: "row small", style: { margin: "6px 0", flexWrap: "nowrap" } }, h("span", { style: { width: "170px" } }, lab), r, v);
+}
+function statGrid(items) { return h("div", { class: "grid g4" }, items.map(([b, t]) => h("div", { class: "card stat" }, h("b", null, b), h("span", { class: "muted" }, t)))); }
+function lineChart(series, o) {
+  const W = o.W || 600, H = o.H || 300, L = 56, B = 40, T = 14, R = 14;
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1]));
+  const x0 = o.x0 != null ? o.x0 : Math.min(...xs), x1 = o.x1 != null ? o.x1 : Math.max(...xs), y0 = o.y0 != null ? o.y0 : Math.min(...ys), y1 = o.y1 != null ? o.y1 : Math.max(...ys) * 1.08 || 1;
+  const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0 || 1) * (H - B - T);
+  let g = ""; for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${L - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${fx(v, Math.abs(y1 - y0) < 5 ? 2 : 1)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const v = x0 + (x1 - x0) * i / 4; g += `<text x="${X(v)}" y="${H - B + 16}" font-size="11" text-anchor="middle">${o.xf ? o.xf(v) : fx(v, Math.abs(x1 - x0) < 5 ? 2 : 1)}</text>`; }
+  const ln = series.map(s => (s.line === false ? "" : `<polyline points="${s.pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2.5}" ${s.dash ? 'stroke-dasharray="6 5"' : ""}/>`) + (s.dots ? s.pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${s.c}"/>`).join("") : "")).join("");
+  const leg = series.filter(s => s.name).map((s, i) => `<rect x="${L + 8}" y="${T + 4 + i * 16}" width="12" height="4" fill="${s.c}"/><text x="${L + 24}" y="${T + 9 + i * 16}" font-size="11">${s.name}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#334155"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="#334155"/>${g}${ln}${leg}<text x="${(W + L) / 2}" y="${H - 6}" font-size="12" text-anchor="middle">${o.xl || ""}</text><text x="14" y="${(H - B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 14 ${(H - B) / 2})">${o.yl || ""}</text></svg>`;
+}
+const linfit = pts => { const n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0), sy = pts.reduce((a, p) => a + p[1], 0), sxx = pts.reduce((a, p) => a + p[0] * p[0], 0), sxy = pts.reduce((a, p) => a + p[0] * p[1], 0); const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n, my = sy / n; const ssr = pts.reduce((s, p) => s + (p[1] - a - b * p[0]) ** 2, 0), sst = pts.reduce((s, p) => s + (p[1] - my) ** 2, 0); return { a, b, r2: sst ? 1 - ssr / sst : 1 }; };
+const fit0 = pts => pts.reduce((s, p) => s + p[0] * p[1], 0) / pts.reduce((s, p) => s + p[0] * p[0], 0);
+const noisy = (v, rel) => v * (1 + (Math.random() * 2 - 1) * rel);
+function dataTable(head, rows) { return h("table", { class: "t small" }, h("thead", null, h("tr", null, head.map(x => h("th", null, x)))), h("tbody", null, rows.map(r => h("tr", null, r.map(c => h("td", null, c)))))); }
+function numCheck(root, title, q, ans, tol, unit) {
+  const inp = h("input", { type: "text", "data-a": window.__TEST__ ? String(ans) : null, style: { width: "120px" } }), fb = h("div");
+  const box = h("div", { class: "card act" }, h("b", null, title), h("p", null, q), h("div", { class: "row" }, inp, unit ? h("span", null, unit) : null, h("button", { class: "btn", onclick: () => { const v = parseFloat(inp.value.replace(",", ".")); const ok = isFinite(v) && Math.abs(v - ans) <= Math.abs(ans) * tol + 1e-9; fb.className = "fb " + (ok ? "ok" : "bad"); fb.innerHTML = ok ? `<b>Дұрыс!</b> ${fx(ans, 3)} ${unit || ""}` : `<b>Қате.</b> Дұрыс жауап: ${fx(ans, 3)} ${unit || ""}`; record(title, ok ? 1 : 0, 1); } }, "Тексеру")), fb);
+  root.append(box); return box;
+}
+</script>
+<script>/* @phys Электр тізбектерін виртуалды құрастыру — TizbekStudio (тізбектей/параллель қосу, Кирхгоф заңдары, тұрмыстық тізбек) */
+const par = (...r) => 1 / r.reduce((s, x) => s + 1 / x, 0);
+const T = {
+  s: { n: "Тізбектей: R₁ – R₂ – R₃", eq: R => R[0] + R[1] + R[2], steps: R => [`R = R₁ + R₂ + R₃ = ${fx(R[0])} + ${fx(R[1])} + ${fx(R[2])} = ${fx(R[0] + R[1] + R[2])} Ом`],
+       el: (R, I) => [[I, I * R[0]], [I, I * R[1]], [I, I * R[2]]] },
+  p: { n: "Параллель: R₁ ∥ R₂ ∥ R₃", eq: R => par(R[0], R[1], R[2]), steps: R => [`1/R = 1/R₁ + 1/R₂ + 1/R₃ = ${fx(1 / R[0], 4)} + ${fx(1 / R[1], 4)} + ${fx(1 / R[2], 4)} = ${fx(1 / par(...R), 4)} См`, `R = ${fx(par(...R), 3)} Ом`],
+       el: (R, I, U) => [[U / R[0], U], [U / R[1], U], [U / R[2], U]] },
+  m1: { n: "Аралас: R₁ + (R₂ ∥ R₃)", eq: R => R[0] + par(R[1], R[2]), steps: R => [`R₂₃ = R₂·R₃ / (R₂ + R₃) = ${fx(R[1])}·${fx(R[2])} / ${fx(R[1] + R[2])} = ${fx(par(R[1], R[2]), 3)} Ом`, `R = R₁ + R₂₃ = ${fx(R[0])} + ${fx(par(R[1], R[2]), 3)} = ${fx(R[0] + par(R[1], R[2]), 3)} Ом`],
+       el: (R, I) => { const U23 = I * par(R[1], R[2]); return [[I, I * R[0]], [U23 / R[1], U23], [U23 / R[2], U23]]; } },
+  m2: { n: "Аралас: (R₁ + R₂) ∥ R₃", eq: R => par(R[0] + R[1], R[2]), steps: R => [`R₁₂ = R₁ + R₂ = ${fx(R[0] + R[1])} Ом`, `R = R₁₂·R₃ / (R₁₂ + R₃) = ${fx(R[0] + R[1])}·${fx(R[2])} / ${fx(R[0] + R[1] + R[2])} = ${fx(par(R[0] + R[1], R[2]), 3)} Ом`],
+       el: (R, I, U) => { const I12 = U / (R[0] + R[1]); return [[I12, I12 * R[0]], [I12, I12 * R[1]], [U / R[2], U]]; } }
+};
+const res = (x, y, lab, vert, i, u) => vert ? `<rect x="${x - 12}" y="${y - 30}" width="24" height="60" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="${x + 18}" y="${y - 6}" font-size="13" font-weight="700">${lab}</text><text x="${x + 18}" y="${y + 10}" font-size="11" fill="#0369a1">${i}</text><text x="${x + 18}" y="${y + 24}" font-size="11" fill="#7c3aed">${u}</text>`
+  : `<rect x="${x - 30}" y="${y - 12}" width="60" height="24" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="${x}" y="${y - 18}" font-size="13" font-weight="700" text-anchor="middle">${lab}</text><text x="${x}" y="${y + 28}" font-size="11" fill="#0369a1" text-anchor="middle">${i}</text><text x="${x}" y="${y + 42}" font-size="11" fill="#7c3aed" text-anchor="middle">${u}</text>`;
+function scheme(t, R, E, r) {
+  const Req = T[t].eq(R), I = E / (Req + r), U = I * Req, el = T[t].el(R, I, U), L = k => `R${"₁₂₃"[k]} = ${fx(R[k])} Ом`, ii = k => `I = ${fx(el[k][0], 3)} А`, uu = k => `U = ${fx(el[k][1], 2)} В`;
+  const W = "#334155", wire = d => `<path d="${d}" fill="none" stroke="${W}" stroke-width="3"/>`;
+  let body = "";
+  if (t === "s") body = wire("M60 60 H520 V300 H60") + res(150, 60, L(0), 0, ii(0), uu(0)) + res(290, 60, L(1), 0, ii(1), uu(1)) + res(430, 60, L(2), 0, ii(2), uu(2));
+  if (t === "p") body = wire("M60 60 H480 M60 300 H480") + [200, 340, 480].map((x, k) => wire(`M${x} 60 V300`) + res(x, 180, L(k), 1, ii(k), uu(k))).join("");
+  if (t === "m1") body = wire("M60 60 H480 V100 M420 100 H540 M420 100 V260 M540 100 V260 M420 260 H540 M480 260 V300 H60") + res(250, 60, L(0), 0, ii(0), uu(0)) + res(420, 180, L(1), 1, ii(1), uu(1)) + res(540, 180, L(2), 1, ii(2), uu(2));
+  if (t === "m2") body = wire("M60 60 H440 M60 300 H440") + wire("M260 60 V300") + res(260, 130, L(0), 1, ii(0), uu(0)) + res(260, 235, L(1), 1, ii(1), uu(1)) + wire("M440 60 V300") + res(440, 180, L(2), 1, ii(2), uu(2));
+  const bat = `<rect x="40" y="150" width="40" height="60" fill="#fff"/><line x1="40" y1="170" x2="80" y2="170" stroke="#0f172a" stroke-width="4"/><line x1="50" y1="190" x2="70" y2="190" stroke="#0f172a" stroke-width="6"/><text x="88" y="175" font-size="13" font-weight="700">ℰ = ${fx(E)} В</text><text x="88" y="192" font-size="12">r = ${fx(r)} Ом</text>`;
+  const dots = Array.from({ length: 8 }, (_, k) => `<circle r="4" fill="#facc15"><animateMotion dur="${Math.max(1, 5 / (I + 0.2))}s" begin="${-k * 0.7}s" repeatCount="indefinite" path="M60 300 V60 H${t === "p" ? 480 : t === "m2" ? 440 : t === "m1" ? 480 : 520} V300 Z"/></circle>`).join("");
+  return { svg: `<svg viewBox="0 0 680 350" width="100%">${wire("M60 60 V300")}${body}${bat}${dots}<text x="340" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Rэкв = ${fx(Req, 3)} Ом · I = ${fx(I, 3)} А · U = ${fx(U, 2)} В</text></svg>`, Req, I, U, el };
+}
+const APPL = [["Электр шәйнегі", 2000], ["Кір жуғыш машина", 2000], ["Үтік", 1200], ["Микротолқынды пеш", 800], ["Тоңазытқыш", 150], ["Теледидар", 100], ["Ноутбук", 60], ["LED шам (×5)", 50]];
+const QUIZ = [
+  { q: "Тізбектей қосылған резисторлардың жалпы кедергісі:", opts: ["R = R₁ + R₂ + …", "1/R = 1/R₁ + 1/R₂ + …", "R = R₁·R₂", "R = R₁ − R₂"], a: 0 },
+  { q: "Параллель қосылған тармақтарда не бірдей?", opts: ["Кернеу", "Ток күші", "Кедергі", "Қуат"], a: 0 },
+  { q: "Тізбектей қосылған элементтерде не бірдей?", opts: ["Ток күші", "Кернеу", "Кедергі", "Қуат"], a: 0 },
+  { q: "Екі бірдей 10 Ом резистор параллель қосылса, жалпы кедергі:", opts: ["5 Ом", "20 Ом", "10 Ом", "0,2 Ом"], a: 0 },
+  { q: "Кирхгофтың бірінші ережесі:", opts: ["Түйінге кіретін токтар қосындысы шығатын токтар қосындысына тең", "Тұйық контурдағы кернеулер қосындысы нөлге тең емес", "I = U/R", "P = UI"], a: 0 },
+  { q: "Кирхгофтың екінші ережесі тұйық контур үшін:", opts: ["ЭҚК қосындысы кернеудің түсулерінің қосындысына тең", "Токтар қосындысы нөлге тең", "Кедергілер бірдей", "Қуат тұрақты"], a: 0 },
+  { q: "Толық тізбек үшін Ом заңы:", opts: ["I = ℰ / (R + r)", "I = ℰ·R", "I = U·R", "I = ℰ / r"], a: 0 },
+  { q: "Пәтердегі тұрмыстық құрылғылар желіге қалай қосылады?", opts: ["Параллель", "Тізбектей", "Аралас", "Ешқалай"], a: 0, expl: "Параллель қосқанда әр құрылғыға 220 В кернеу беріледі және олар бір-біріне тәуелсіз жұмыс істейді." },
+  { q: "220 В желідегі 2200 Вт шәйнектің тогы:", opts: ["10 А", "0,1 А", "22 А", "220 А"], a: 0 },
+  { q: "Сақтандырғыш (автомат) тізбекке қалай қосылады?", opts: ["Тізбектей", "Параллель", "Жерге", "Қосылмайды"], a: 0 },
+  { q: "Қысқа тұйықталуда ток күші:", opts: ["Күрт артады (I ≈ ℰ/r)", "Нөлге тең болады", "Өзгермейді", "Азаяды"], a: 0 },
+  { q: "(Бос орынды толтыру) Үш және одан көп өткізгіш тоғысатын нүкте – ___.", answer: ["түйін", "торап"] }
+];
+window.APP = {
+  id: "tizbekstudio", logo: "🔌", title: "TizbekStudio: электр тізбектерін виртуалды құрастыру", subtitle: "Тізбектей, параллель және аралас қосу · эквивалент кедергіні қадаммен есептеу · Кирхгоф ережелері · тұрмыстық желі",
+  program: "Физика", group: "Физика тобы", noTeacher: true,
+  theme: { "--c1": "#4d7c0f", "--c2": "#0369a1", "--c1-soft": "#ecfccb" },
+  team: [["Орумбаева Гаухар", "топ жетекшісі"], ["Ордабаев Айбек", "өнім жасаушы (есептеу модулі)"], ["Оразалиев Али", "теория және есептер авторы"], ["Сайдаханов Ерасыл", "өнім жасаушы (сызбалар)"], ["Сағидулла Әсел", "дизайнер"], ["Серікбай Ақнұр", "тексеруші"]],
+  tech: "HTML5, SVG (динамикалық сызбалар, ток анимациясы), JavaScript (эквивалент кедергі, толық тізбек үшін Ом заңы, Кирхгоф ережелерін тексеру), localStorage, CSV экспорт; бұлттық жариялау; ЖИ: Claude.",
+  sources: ["Kirchhoff G. Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird // Annalen der Physik. – 1847. – Bd. 148. – S. 497–508.", "Halliday D., Resnick R., Walker J. Fundamentals of Physics. 12th ed. – Wiley, 2021. – Ch. 27 Circuits.", "IEC 60617. Graphical symbols for diagrams. – Geneva: IEC.", "Электр қондырғыларын орнату қағидалары (ЭҚОҚ). – Қазақстан Республикасы."],
+  sections: [
+    { id: "home", title: "🏠 Басты бет", render: el => {
+      el.append(h("div", { class: "hero" }, h("div", null, h("span", { class: "pill" }, "Виртуалды құрастыру"), h("h2", null, "Сызбаны таңда – тізбекті есепте – Кирхгофпен тексер"),
+        h("p", { class: "lead" }, "TizbekStudio – электр тізбектерін виртуалды құрастыруға арналған ресурс: қосылу сызбасын таңдап, резисторлар мен ток көзінің параметрлерін өзгертіңіз; ресурс эквивалент кедергіні қадаммен есептеп, әр элементтің тогы мен кернеуін көрсетеді және Кирхгоф ережелерінің орындалуын тексереді."),
+        h("div", { class: "row", style: { marginTop: "14px" } }, h("button", { class: "btn", onclick: () => APP.go("build") }, "Тізбек құрастыру"), h("button", { class: "btn ghost", onclick: () => APP.go("home220") }, "Тұрмыстық желі"), h("button", { class: "btn ghost", onclick: () => APP.go("symbols") }, "Шартты белгілер"))),
+        h("div", { class: "card", html: scheme("m1", [10, 20, 30], 12, 0.5).svg })),
+        h("div", { style: { marginTop: "20px" } }, statGrid([["4", "қосылу сызбасы"], ["2", "Кирхгоф ережесі тексеріледі"], ["8", "тұрмыстық құрылғы"], ["12", "тест сұрағы"]])));
+    } },
+    { id: "build", title: "🛠️ Құрастыру", render: el => {
+      const st = { t: "m1", R: [10, 20, 30], E: 12, r: 0.5 }, view = h("div", { class: "card" }), steps = h("div", { class: "card" }), kir = h("div", { class: "card" });
+      const upd = () => { const s = scheme(st.t, st.R, st.E, st.r); view.innerHTML = s.svg; APP.cur = s;
+        steps.innerHTML = ""; steps.append(h("b", null, "Эквивалент кедергіні қадаммен есептеу"), h("ol", { class: "small" }, ...T[st.t].steps(st.R).map(x => h("li", null, x)), h("li", null, `Толық тізбек үшін Ом заңы: I = ℰ / (R + r) = ${fx(st.E)} / (${fx(s.Req, 3)} + ${fx(st.r)}) = ${fx(s.I, 3)} А`), h("li", null, `Сыртқы тізбектегі кернеу U = I·R = ${fx(s.U, 2)} В; ток көзі ішіндегі кернеу түсуі I·r = ${fx(s.I * st.r, 2)} В`)));
+        const node = st.t === "p" ? [s.I, s.el[0][0] + s.el[1][0] + s.el[2][0]] : st.t === "m1" ? [s.el[0][0], s.el[1][0] + s.el[2][0]] : st.t === "m2" ? [s.I, s.el[0][0] + s.el[2][0]] : [s.I, s.el[0][0]];
+        const loop = st.t === "s" ? s.el[0][1] + s.el[1][1] + s.el[2][1] : st.t === "p" ? s.el[0][1] : st.t === "m1" ? s.el[0][1] + s.el[1][1] : s.el[0][1] + s.el[1][1];
+        const ok1 = Math.abs(node[0] - node[1]) < 1e-9, ok2 = Math.abs(st.E - (loop + s.I * st.r)) < 1e-9;
+        kir.innerHTML = ""; kir.append(h("b", null, "Кирхгоф ережелерін тексеру"), dataTable(["Ереже", "Сол жақ", "Оң жақ", "Нәтиже"], [["1-ереже (түйін): Iкіру = ΣIшығу", fx(node[0], 4) + " А", fx(node[1], 4) + " А", ok1 ? "✔ орындалады" : "✘"], ["2-ереже (контур): ℰ = ΣIR + Ir", fx(st.E, 2) + " В", fx(loop + s.I * st.r, 4) + " В", ok2 ? "✔ орындалады" : "✘"]]),
+          dataTable(["Элемент", "I, А", "U, В", "P, Вт"], s.el.map((e, k) => ["R" + "₁₂₃"[k], fx(e[0], 3), fx(e[1], 2), fx(e[0] * e[1], 2)]))); APP.kir = ok1 && ok2; };
+      const rs = [0, 1, 2].map(k => slider(`R${"₁₂₃"[k]}`, 1, 100, 1, st.R[k], "Ом", v => { st.R[k] = v; upd(); }, { "data-k": "R" + k }));
+      el.append(h("h2", { class: "sec" }, "Тізбекті құрастыру және есептеу"), h("p", { class: "lead" }, "Сызбаны таңдаңыз, резисторлардың кедергісін, ток көзінің ЭҚК-сін және ішкі кедергісін өзгертіңіз. Сызбадағы әр элементтің жанында оның тогы (көк) мен кернеуі (күлгін) көрсетіледі."),
+        h("div", { class: "row" }, Object.entries(T).map(([k, v]) => h("button", { class: "btn sm " + (k === st.t ? "" : "ghost"), "data-t": k, onclick: e => { st.t = k; $$("#build [data-t]").forEach(b => b.className = "btn sm ghost"); e.currentTarget.className = "btn sm"; upd(); } }, v.n))),
+        h("div", { class: "grid", style: { gridTemplateColumns: "minmax(0,1.4fr) minmax(300px,1fr)", marginTop: "10px" } }, h("div", { class: "grid", style: { alignContent: "start" } }, view, steps),
+          h("div", { class: "grid", style: { alignContent: "start" } }, h("div", { class: "card" }, ...rs, slider("ЭҚК ℰ", 1, 24, 0.5, st.E, "В", v => { st.E = v; upd(); }, { "data-k": "E" }), slider("Ішкі кедергі r", 0, 5, 0.1, st.r, "Ом", v => { st.r = v; upd(); }), h("button", { class: "btn ghost", onclick: () => downloadCSV("tizbek.csv", [["Элемент", "R, Ом", "I, А", "U, В"], ...APP.cur.el.map((e, k) => ["R" + (k + 1), st.R[k], e[0].toFixed(4), e[1].toFixed(3)]), ["Жалпы", APP.cur.Req.toFixed(3), APP.cur.I.toFixed(4), APP.cur.U.toFixed(3)]]) }, "CSV")), kir)));
+      upd();
+    } },
+    { id: "home220", title: "🏠 Тұрмыстық желі", render: el => {
+      const on = new Set([4, 5, 7]), st = { tariff: 25, hours: 2 }, out = h("div");
+      const upd = () => { const P = [...on].reduce((s, i) => s + APPL[i][1], 0), I = P / 220, E = P * st.hours / 1000; out.innerHTML = ""; out.append(statGrid([[fx(P, 0) + " Вт", "жалпы қуат"], [fx(I, 2) + " А", "жалпы ток (220 В)"], [fx(E, 2) + " кВт·сағ", `энергия (${st.hours} сағ)`], [fx(E * st.tariff, 0) + " ₸", "құны (енгізілген тариф)"]]), h("div", { class: "fb " + (I > 16 ? "bad" : "ok") }, I > 16 ? `⚠️ Ток ${fx(I, 1)} А – 16 А автоматтан асады: автомат желіні ажыратады. Қуатты құрылғыларды бір уақытта қоспаңыз.` : `Ток ${fx(I, 1)} А – 16 А автоматтың шегінен төмен.`)); APP.hI = I; };
+      el.append(h("h2", { class: "sec" }, "Тұрмыстық электр желісі: параллель қосу"), h("p", { class: "lead" }, "Пәтердегі құрылғылар 220 В желіге параллель қосылады: әрқайсысына бірдей кернеу беріледі, ал жалпы ток құрылғылар токтарының қосындысына тең (Кирхгофтың 1-ережесі). Қосылған құрылғыларды таңдаңыз."),
+        h("div", { class: "grid g2" }, h("div", { class: "card" }, APPL.map((a, i) => h("label", { style: { display: "block", margin: "6px 0" } }, h("input", { type: "checkbox", "data-ap": i, checked: on.has(i) ? true : null, onchange: e => { e.target.checked ? on.add(i) : on.delete(i); upd(); } }), ` ${a[0]} – ${a[1]} Вт (I = ${fx(a[1] / 220, 2)} А)`)),
+          h("label", { class: "row small" }, "Тариф, ₸/кВт·сағ:", h("input", { type: "number", value: 25, style: { width: "80px" }, oninput: e => { st.tariff = +e.target.value || 0; upd(); } }), h("span", { class: "muted" }, "(мысал; өз аймағыңыздың тарифін енгізіңіз)")),
+          slider("Жұмыс уақыты", 0.5, 12, 0.5, 2, "сағ", v => { st.hours = v; upd(); })), h("div", null, out, h("div", { class: "warnbox", style: { marginTop: "12px" } }, "Қауіпсіздік: ылғалды қолмен ашаға тиіспеңіз; бір розеткаға көп қуатты құрылғы қоспаңыз; сымның оқшаулауы бүлінсе, құрылғыны пайдаланбаңыз; жөндеуді тек маман жүргізеді."))));
+      upd();
+    } },
+    { id: "symbols", title: "🔣 Шартты белгілер", render: el => {
+      const S = (d, n) => [`<svg viewBox="0 0 120 60" width="120" height="60">${d}</svg>`, n];
+      const L = "stroke='#0f172a' stroke-width='3' fill='none'";
+      const SYM = [S(`<line x1="5" y1="30" x2="35" y2="30" ${L}/><rect x="35" y="20" width="50" height="20" ${L}/><line x1="85" y1="30" x2="115" y2="30" ${L}/>`, "Резистор"), S(`<line x1="5" y1="30" x2="52" y2="30" ${L}/><line x1="52" y1="10" x2="52" y2="50" ${L}/><line x1="66" y1="20" x2="66" y2="40" stroke="#0f172a" stroke-width="6"/><line x1="66" y1="30" x2="115" y2="30" ${L}/>`, "Гальвани элементі"),
+        S(`<line x1="5" y1="30" x2="40" y2="30" ${L}/><circle cx="60" cy="30" r="20" ${L}/><line x1="46" y1="16" x2="74" y2="44" ${L}/><line x1="74" y1="16" x2="46" y2="44" ${L}/><line x1="80" y1="30" x2="115" y2="30" ${L}/>`, "Қыздыру шамы"), S(`<line x1="5" y1="30" x2="40" y2="30" ${L}/><circle cx="60" cy="30" r="20" ${L}/><text x="60" y="37" text-anchor="middle" font-size="20" font-weight="700">A</text><line x1="80" y1="30" x2="115" y2="30" ${L}/>`, "Амперметр"),
+        S(`<line x1="5" y1="30" x2="40" y2="30" ${L}/><circle cx="60" cy="30" r="20" ${L}/><text x="60" y="37" text-anchor="middle" font-size="20" font-weight="700">V</text><line x1="80" y1="30" x2="115" y2="30" ${L}/>`, "Вольтметр"), S(`<line x1="5" y1="40" x2="40" y2="40" ${L}/><line x1="40" y1="40" x2="80" y2="18" ${L}/><line x1="82" y1="40" x2="115" y2="40" ${L}/><circle cx="40" cy="40" r="3" fill="#0f172a"/><circle cx="82" cy="40" r="3" fill="#0f172a"/>`, "Кілт (ажыратқыш)")];
+      el.append(h("h2", { class: "sec" }, "Электр сызбаларының шартты белгілері"), h("p", { class: "lead" }, "Сызбалар халықаралық IEC 60617 стандартының белгілерімен салынады. Белгілерді жаттап, сәйкестендіру жаттығуын орындаңыз."),
+        h("div", { class: "grid g3" }, SYM.map(([s, n]) => h("div", { class: "card", style: { textAlign: "center" } }, h("div", { html: s }), h("b", null, n)))));
+      const m = h("div", { style: { marginTop: "16px" } }), so = h("div", { style: { marginTop: "16px" } }); el.append(m, so);
+      Matching(m, { title: "Аспап – тізбекке қосылу тәсілі және қызметі", pairs: [["Амперметр", "Тізбектей, ток күшін өлшейді"], ["Вольтметр", "Параллель, кернеуді өлшейді"], ["Реостат", "Ток күшін реттейді"], ["Сақтандырғыш", "Асқын токтан қорғайды"], ["Кілт", "Тізбекті тұйықтайды/ажыратады"]] });
+      Sorting(so, { title: "Қосылу тәсілін анықта", groups: { "Тізбектей": ["Гирлянда шамдары (ескі түрі)", "Сақтандырғыш және желі", "Амперметр"], "Параллель": ["Пәтердегі розеткалар", "Автомобиль фаралары", "Вольтметр"] } });
+    } },
+    { id: "tasks", title: "🧮 Есептер", render: el => {
+      el.append(h("h2", { class: "sec" }, "Есептер"), h("p", { class: "lead" }, "Жауапты санмен енгізіңіз. Рұқсат етілген қателік – 2%. Тексеру үшін «Құрастыру» бөлімін пайдалануға болады."));
+      const g = h("div", { class: "grid g2" }); el.append(g);
+      numCheck(g, "Есеп 1", "R₁ = 6 Ом, R₂ = 12 Ом параллель, оларға R₃ = 4 Ом тізбектей қосылған. Эквивалент кедергі?", 8, 0.02, "Ом");
+      numCheck(g, "Есеп 2", "ЭҚК 12 В, ішкі кедергісі 1 Ом ток көзіне 5 Ом резистор қосылды. Ток күші?", 2, 0.02, "А");
+      numCheck(g, "Есеп 3", "Түйінге 3 А және 1,5 А токтар кіреді, бір тармақтан 2 А шығады. Екінші тармақтан шығатын ток?", 2.5, 0.02, "А");
+      numCheck(g, "Есеп 4", "Қуаты 1200 Вт үтік 220 В желіде 1,5 сағат жұмыс істеді. Неше кВт·сағ энергия жұмсалды?", 1.8, 0.02, "кВт·сағ");
+    } },
+    { id: "test", title: "📝 Тест", render: el => { el.append(h("h2", { class: "sec" }, "Қорытынды тест"), h("p", { class: "lead" }, "12 сұрақ: қосылу тәсілдері, Кирхгоф ережелері, толық тізбек, тұрмыстық желі.")); Quiz(el, { title: "TizbekStudio қорытынды тесті", questions: QUIZ }); } }
+  ]
+};
+</script>
+</body></html>
